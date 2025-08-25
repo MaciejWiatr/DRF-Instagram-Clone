@@ -59,28 +59,42 @@ INSTALLED_APPS = [
     "cloudinary",
     "rest_framework",
     "rest_framework.authtoken",
+    'rest_framework_simplejwt',
     "accounts_api",
     "posts_api",
     "drf_yasg",
     "debug_toolbar",
 ]
 
+
+
+REST_FRAMEWORK = {
+    
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+    'rest_framework_simplejwt.authentication.JWTAuthentication',
+
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '10/hours',   # ناشناس‌ها 10 درخواست در دقیقه
+        'user': '50/hours', # کاربران لاگین شده 1000 درخواست در روز
+    }
+}
+    
+
+
 X_FRAME_OPTIONS = "SAMEORIGIN"  # only if django version >= 3.0
 
 MIDDLEWARE = [
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
-    "django.middleware.common.BrokenLinkEmailsMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
+    "django.middleware.security.SecurityMiddleware",           # امنیت و headerها
+    "django.contrib.sessions.middleware.SessionMiddleware",    # مدیریت session
+    "django.middleware.common.CommonMiddleware",              # رفتارهای عمومی مثل trailing slash
+    "django.middleware.common.BrokenLinkEmailsMiddleware",    # ایمیل لینک خراب
+    "django.middleware.csrf.CsrfViewMiddleware",              # محافظت CSRF
+    "django.contrib.auth.middleware.AuthenticationMiddleware", # مدیریت auth کاربران
+    "django.contrib.messages.middleware.MessageMiddleware",   # مدیریت پیام‌ها
+    "django.middleware.clickjacking.XFrameOptionsMiddleware", # جلوگیری از clickjacking
 ]
+
 
 ROOT_URLCONF = "instagram_clone.urls"
 
