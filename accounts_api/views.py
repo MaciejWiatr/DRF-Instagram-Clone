@@ -6,13 +6,23 @@ from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.settings import api_settings
 from .permissions import UpdateOwnProfile, UpdateOwnUser
 from .models import UserProfile
-from .serializers import UserProfileSerializer, UserSerializer
+from .serializers import UserProfileSerializer, UserSerializer, CreateUserSerializer
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 
+#### this what i needed to import
+from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework import status
+from django.db import transaction
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 
+
+@method_decorator(cache_page(60*5), name="list")
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
     authentication_classes = [TokenAuthentication]
@@ -23,6 +33,8 @@ class UserViewSet(ModelViewSet):
     search_fields = ["username"]
 
 
+
+@method_decorator(cache_page(60*5), name="retrieve")
 class UserProfileViewSet(ModelViewSet):
     queryset = UserProfile.objects.all()
     authentication_classes = [TokenAuthentication]
@@ -48,3 +60,28 @@ class LoginView(ObtainAuthToken):
                 "user": user_json,
             }
         )
+
+
+
+
+class CreateUserAccountView(APIView):
+    serializer_class = CreateUserSerializer
+    permission_classes = [AllowAny]
+
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        serializer = CreateUserSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+
+            refresh = RefreshToken.for_user(user)
+
+            return Response({
+                "detail":"User Account created",
+                "access":str(refresh.access_token),
+                "refresh":str(refresh)
+            }, status=status.HTTP_201_CREATED)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
