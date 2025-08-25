@@ -18,8 +18,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework import status
 from django.db import transaction
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 
 
+@method_decorator(cache_page(60*5), name="list")
 class UserViewSet(ModelViewSet):
     queryset = User.objects.all()
     authentication_classes = [TokenAuthentication]
@@ -30,6 +33,8 @@ class UserViewSet(ModelViewSet):
     search_fields = ["username"]
 
 
+
+@method_decorator(cache_page(60*5), name="retrieve")
 class UserProfileViewSet(ModelViewSet):
     queryset = UserProfile.objects.all()
     authentication_classes = [TokenAuthentication]
